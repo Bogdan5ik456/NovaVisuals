@@ -238,16 +238,20 @@ const routes = {
 };
 
 // ---------- Статика ----------
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 function serveStatic(req, res, pathname) {
-  let rel = pathname === '/' || pathname === '/link' ? '/index.html' : pathname;
+  if (pathname === '/m') { res.writeHead(301, { Location: '/m/' }); return res.end(); }
+  let rel = pathname === '/' || pathname === '/link' ? '/index.html' : pathname.endsWith('/') ? pathname + 'index.html' : pathname;
   const file = path.normalize(path.join(PUBLIC_DIR, rel));
   if (!file.startsWith(PUBLIC_DIR + path.sep)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); return res.end('Not found'); }
     res.writeHead(200, {
       'Content-Type': MIME[path.extname(file)] || 'application/octet-stream',
-      'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; frame-ancestors 'none'",
+      // мобільний застосунок (/m/) ходить на Modrinth по моди та за іконками; решта сайту закрита суворіше
+      'Content-Security-Policy': pathname.startsWith('/m/')
+        ? "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https:; connect-src 'self' https://api.modrinth.com; frame-ancestors 'none'"
+        : "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; frame-ancestors 'none'",
       'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer'
     });
     res.end(data);
@@ -258,6 +262,10 @@ http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
     if (url.pathname.startsWith('/api/')) {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
       const fn = routes[req.method + ' ' + url.pathname];
       if (!fn) return send(res, 404, { error: 'Не знайдено' });
       const body = req.method === 'POST' ? await readBody(req) : {};

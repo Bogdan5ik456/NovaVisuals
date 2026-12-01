@@ -25,7 +25,7 @@
   function applyLang() {
     document.documentElement.lang = settings.lang;
     $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
-    renderPlay(); renderMods(); renderSummary(); paintNick(); paintMs(); paintAcc(); paintSite(); try { paintNet(); } catch {} $('#fr-name').placeholder = t('fr.placeholder'); $('#lib-q').placeholder = t('lib.placeholder');
+    renderPlay(); renderMods(); renderSummary(); paintNick(); paintMs(); paintAcc(); paintSite(); $('#fr-name').placeholder = t('fr.placeholder'); $('#lib-q').placeholder = t('lib.placeholder');
   }
 
   // ---------- Тост ----------
@@ -168,14 +168,6 @@
   $('#lib-q').addEventListener('keydown', e => { if (e.key === 'Enter') libSearch(); });
   $$('#mods-view .chip').forEach(c => c.addEventListener('click', () => { modsView = c.dataset.view; renderMods(); if (modsView === 'lib' && !$('#lib-list').children.length) libSearch(); }));
   $$('#mods-tabs .chip').forEach(c => c.addEventListener('click', () => { modsTab = c.dataset.tab; $('#lib-list').innerHTML = ''; renderMods(); if (modsView === 'lib') libSearch(); }));
-  $('#cos-add').addEventListener('click', async () => {
-    if (!api) return;
-    const r = await api.cosImport(choice.version);
-    if (!r.ok) { toast(r.error); return; }
-    if (r.data.canceled) return;
-    toast(r.data.added ? t('cos.done') + r.data.added + (r.data.skipped ? '.' + t('cos.skip') + r.data.skipped : '') + '.' + t('cos.restart') : t('cos.none'));
-  });
-  $('#cos-folder').addEventListener('click', () => { if (api) api.cosFolder(choice.version); });
   $('#mods-add').addEventListener('click', async () => { if (!api) return; await api.addFiles(choice.version, modsTab); renderMods(); });
 
   // ---------- Налаштування ----------
@@ -317,17 +309,6 @@
       $('#mod-status').textContent = r.data.installed ? t('mod.st.ok') : (r.data.bundled ? t('mod.st.no') : t('mod.st.nobundle'));
     };
     paintMod();
-    $('#btn-repair').addEventListener('click', async () => {
-      if (!api) return;
-      const btn = $('#btn-repair'), out = $('#repair-out');
-      btn.disabled = true; out.textContent = t('rep.run');
-      const r = await api.repairRun();
-      btn.disabled = false; out.textContent = '';
-      if (!r.ok) { out.textContent = r.error; return; }
-      const icon = { ok: '✔', fixed: '🔧', warn: '⚠', bad: '✖' };
-      const head = document.createElement('b'); head.textContent = r.data.summary; out.appendChild(head);
-      r.data.items.forEach(x => { const d = document.createElement('div'); d.textContent = (icon[x.status] || '•') + ' ' + x.text; out.appendChild(d); });
-    });
     $('#btn-mod').addEventListener('click', async () => {
       const r = await api.installMod(choice.version);
       if (!r.ok) toast(r.error); else toast(t('mod.st.ok'));
@@ -425,20 +406,5 @@
   });
 
   // ---------- Старт ----------
-  // Індикатор «Онлайн / Офлайн» у заголовку вікна
-  let netOn = navigator.onLine;
-  function paintNet() {
-    $('#net').classList.toggle('on', netOn);
-    $('#net-text').textContent = netOn ? t('net.on') : t('net.off');
-  }
-  async function checkNet() {
-    let ok = navigator.onLine;
-    if (ok && api) { const r = await api.netCheck(); ok = r.ok ? !!r.data : ok; }
-    if (ok !== netOn) { netOn = ok; if (ok) { refreshSite(); } }
-    paintNet();
-  }
-  window.addEventListener('online', checkNet);
-  window.addEventListener('offline', () => { netOn = false; paintNet(); });
-  paintNet(); checkNet(); setInterval(checkNet, 15000);
   paintIcons(); applyLang(); initSkinEditor(); refreshMs(); refreshSite();
 })();

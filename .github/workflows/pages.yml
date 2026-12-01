@@ -1,0 +1,33 @@
+name: Phone app (GitHub Pages)
+
+# Публікує мобільний застосунок Nova Visuals (папка server/public/m) на https://<користувач>.github.io/<репозиторій>/
+# Один раз увімкни: Settings → Pages → Build and deployment → Source: GitHub Actions.
+on:
+  push:
+    branches: [main]
+    paths: ['server/public/m/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: server/public/m
+      - id: deployment
+        uses: actions/deploy-pages@v4

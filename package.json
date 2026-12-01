@@ -1,7 +1,7 @@
 {
   "name": "nova-visuals-launcher",
   "productName": "Nova Visuals",
-  "version": "1.3.14",
+  "version": "1.5.0",
   "description": "Nova Visuals — власний Minecraft Java Launcher",
   "main": "main.js",
   "author": "Nova Visuals",
@@ -19,14 +19,16 @@
     "productName": "Nova Visuals",
     "win": {
       "target": "nsis",
-      "icon": "assets/icon.ico",
-      "legalTrademarks": "Nova Visuals"
+      "icon": "assets/icon.ico"
     },
     "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
+      "oneClick": true,
       "deleteAppDataOnUninstall": true,
-      "include": "build/installer.nsh"
+      "include": "build/installer.nsh",
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
     },
     "files": [
       "main.js",
@@ -48,8 +50,7 @@
         "repo": "NovaVisuals"
       }
     ],
-    "artifactName": "NovaVisuals-Setup-${version}.${ext}",
-    "copyright": "Copyright © Nova Visuals"
+    "artifactName": "NovaVisuals-Setup-${version}.${ext}"
   },
   "dependencies": {
     "minecraft-launcher-core": "^3.18.0",

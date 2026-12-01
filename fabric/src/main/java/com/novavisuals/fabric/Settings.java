@@ -55,7 +55,10 @@ public final class Settings {
     public static final int[] RADAR_RANGES = {32, 64, 128, 256};
     public static final int[] RADAR_MAX = {3, 5, 8, 12};
 
-    public static final String VERSION = "1.3.0";
+    public static final String[] MEMORY_NAMES = {"Вимк.", "2 хв", "10 хв", "60 хв", "Завжди"};
+    public static final long[] MEMORY_MS = {0L, 120_000L, 600_000L, 3_600_000L, Long.MAX_VALUE};
+
+    public static final String VERSION = "1.5.0";
 
     public static class Marker {
         public String name; public String dim; public double x, y, z;
@@ -114,6 +117,11 @@ public final class Settings {
         public boolean autoTpa = false;
         // v1.1.0: «Гравці поруч» (режими: 0 список, 1 карта, 2 картки на екрані)
         public boolean radarOn = true, radarFriendsOnly = false, radarHealth = true, radarSide = true;
+        // v1.5.0: віджети HUD (перетягуються), шалкер, PvP-панелі, «Better Near» з речами гравців
+        public boolean infoOn = true, potionsOn = true, keybindsOn = false, enchantsOn = true, enchArmor = true, keysOn = false, pvpOn = true,
+                cdOn = true, countersOn = true, shulkerOn = true, shulkerHover = true, shulkerTint = true, radarCoords = false, radarItems = true;
+        public int radarMemory = 2;   // 0 вимк., 1 2 хв, 2 10 хв, 3 60 хв, 4 завжди
+        public java.util.Map<String, float[]> hudPos = new java.util.HashMap<>();
         public int radarMode = 0, radarRange = 1, radarMax = 1;
         // v1.3.0: косметика (cos*: вибір, 0 = немає; 1..N вбудовані, далі своя), анімації, пресет вбивства
         public boolean cosOn = true, cosGlow = true, cosFlap = true;
@@ -141,6 +149,7 @@ public final class Settings {
         if (d.binds == null) d.binds = new ArrayList<>();
         if (d.pending == null) d.pending = new ArrayList<>();
         if (d.customCos == null) d.customCos = new ArrayList<>();
+        if (d.hudPos == null) d.hudPos = new java.util.HashMap<>();
     }
 
     /** Зберегти поточні налаштування як пресет (друзі й маркери в пресет не входять). */
@@ -168,6 +177,7 @@ public final class Settings {
         x.binds = d.binds;
         x.pending = d.pending;
         x.customCos = d.customCos;
+        x.hudPos = d.hudPos;
         x.optimized = d.optimized; x.sRender = d.sRender; x.sGraphics = d.sGraphics; x.sClouds = d.sClouds;
         x.sParticles = d.sParticles; x.sAo = d.sAo; x.sFps = d.sFps; x.sVsync = d.sVsync; x.sBlend = d.sBlend; x.sShadows = d.sShadows;
         d = x;

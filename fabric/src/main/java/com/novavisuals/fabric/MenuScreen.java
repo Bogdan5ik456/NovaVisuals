@@ -97,7 +97,12 @@ public class MenuScreen extends Screen {
         catch (Exception e) { return "KEY " + key; }
     }
 
-    public MenuScreen() { super(new TextComponent("Nova Visuals")); }
+    private static int nextTab = 0;
+
+    public MenuScreen() { super(new TextComponent("Nova Visuals")); tab = nextTab; nextTab = 0; }
+
+    /** Відкриває меню на вказаній вкладці (повернення з режиму редагування HUD). */
+    public static void openAt(int t) { nextTab = t; Minecraft.getInstance().setScreen(new MenuScreen()); }
 
     @Override
     protected void init() {
@@ -176,6 +181,19 @@ public class MenuScreen extends Screen {
                 rows.add(new Row("Armor", "Броня й міцність справа", () -> d.showArmor, () -> d.showArmor = !d.showArmor, null, null));
                 rows.add(new Row("Health", "Здоров’я: твоє і цілі під прицілом", () -> d.showHealth, () -> d.showHealth = !d.showHealth, null, null));
                 rows.add(new Row("World Time", "Час у світі: година й день", () -> d.showWorldTime, () -> d.showWorldTime = !d.showWorldTime, null, null));
+                rows.add(new Row("Edit HUD", "Перетягни віджети мишею; меню зникає, поки редагуєш", null, null, () -> "Відкрити", () -> Minecraft.getInstance().setScreen(new HudEditScreen(1))));
+                rows.add(new Row("Info", "Рядок-таблетки: FPS, пінг, час, координати", () -> d.infoOn, () -> d.infoOn = !d.infoOn, null, null));
+                rows.add(new Row("Potions", "Ефекти зілля з таймерами", () -> d.potionsOn, () -> d.potionsOn = !d.potionsOn, null, null));
+                rows.add(new Row("Enchants", "Чари предмета в руці", () -> d.enchantsOn, () -> d.enchantsOn = !d.enchantsOn, null, null));
+                rows.add(new Row("Enchants: броня", "Показувати чари броні теж", () -> d.enchArmor, () -> d.enchArmor = !d.enchArmor, null, null));
+                rows.add(new Row("Keystrokes", "WASD, миша й CPS", () -> d.keysOn, () -> d.keysOn = !d.keysOn, null, null));
+                rows.add(new Row("PvP Stats", "Комбо й дистанція удару", () -> d.pvpOn, () -> d.pvpOn = !d.pvpOn, null, null));
+                rows.add(new Row("Cooldown List", "Перли, яблука, щит: список кулдаунів", () -> d.cdOn, () -> d.cdOn = !d.cdOn, null, null));
+                rows.add(new Row("Counters", "Тотеми, перли, яблука, кристали", () -> d.countersOn, () -> d.countersOn = !d.countersOn, null, null));
+                rows.add(new Row("Keybinds", "Список клавіш і біндів", () -> d.keybindsOn, () -> d.keybindsOn = !d.keybindsOn, null, null));
+                rows.add(new Row("Shulker Held", "Вміст шалкера в руці", () -> d.shulkerOn, () -> d.shulkerOn = !d.shulkerOn, null, null));
+                rows.add(new Row("Shulker Preview", "Навів на шалкер: сітка; V: велике вікно", () -> d.shulkerHover, () -> d.shulkerHover = !d.shulkerHover, null, null));
+                rows.add(new Row("Shulker Color", "Панель у кольорі шалкера", () -> d.shulkerTint, () -> d.shulkerTint = !d.shulkerTint, null, null));
             }
             case 2 -> {
                 rows.add(new Row("Chat Time", "Час перед кожним повідомленням", () -> d.chatTime, () -> d.chatTime = !d.chatTime, null, null));
@@ -260,6 +278,10 @@ public class MenuScreen extends Screen {
                 rows.add(new Row("Friends Only", "Показувати лише друзів", () -> d.radarFriendsOnly, () -> d.radarFriendsOnly = !d.radarFriendsOnly, null, null));
                 rows.add(new Row("Radar Health", "Здоров'я гравців", () -> d.radarHealth, () -> d.radarHealth = !d.radarHealth, null, null));
                 rows.add(new Row("Radar Side", "Сторона світу (Пн, Пд, Сх, Зх)", () -> d.radarSide, () -> d.radarSide = !d.radarSide, null, null));
+                rows.add(new Row("Radar Items", "Що в руках і на гравці (зброя й броня)", () -> d.radarItems, () -> d.radarItems = !d.radarItems, null, null));
+                rows.add(new Row("Radar Coords", "Координати гравців у блоках", () -> d.radarCoords, () -> d.radarCoords = !d.radarCoords, null, null));
+                rows.add(new Row("Radar Memory", "Остання позиція гравця, що відійшов далеко", () -> d.radarMemory != 0, () -> d.radarMemory = d.radarMemory == 0 ? 2 : 0,
+                        () -> Settings.MEMORY_NAMES[d.radarMemory], () -> d.radarMemory = (d.radarMemory + 1) % Settings.MEMORY_NAMES.length));
             }
             case 10 -> {
                 rows.add(new Row("Косметика", "Показувати косметику (бачиш тільки ти)", () -> d.cosOn, () -> d.cosOn = !d.cosOn, null, null));

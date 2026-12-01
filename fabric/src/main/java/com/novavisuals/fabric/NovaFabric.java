@@ -68,12 +68,14 @@ public final class NovaFabric implements ClientModInitializer {
         WorldRenderEvents.START.register(ctx -> applyTime());
         HudRenderCallback.EVENT.register(Hud::render);
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> { helloTicks = 60; NovaNet.onJoin(client); });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> NovaNet.onLeave());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> { NovaNet.onLeave(); Radar.clear(); });
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (world.isClientSide && entity instanceof LivingEntity le) registerHit(Minecraft.getInstance(), le);
             return InteractionResult.PASS;
         });
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
+            if (screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> cs)   // Shulker Preview: навів на шалкер - сітка з вмістом
+                ScreenEvents.afterRender(screen).register((sc, pose, mx, my, delta) -> ShulkerPreview.renderHover(cs, pose, mx, my));
             if (screen.getClass() == TitleScreen.class) {
                 Screens.getButtons(screen).add(new Button(screen.width - 112, 6, 106, 20, new TextComponent("Nova Visuals"), b -> {
                     Settings.d.customTitle = true;
@@ -91,6 +93,7 @@ public final class NovaFabric implements ClientModInitializer {
     }
 
     private static void registerHit(Minecraft mc, LivingEntity le) {
+        Widgets.onHit(mc, le);
         long now = mc.level != null ? mc.level.getGameTime() : 0L;
         if (le == lastHit && now - lastHitTime < 4L) return;
         lastHit = le;
@@ -117,6 +120,7 @@ public final class NovaFabric implements ClientModInitializer {
     }
 
     private static void tick(Minecraft mc) {
+        Widgets.tick(mc);
         // ефект вбивства: чекаємо, поки помруть цілі, яких ти вдарив (моби й гравці)
         if (mc.level == null) hits.clear();
         for (Iterator<Hit> it = hits.iterator(); it.hasNext();) {

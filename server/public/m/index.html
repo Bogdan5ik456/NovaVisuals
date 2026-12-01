@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7A2CF7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon.svg">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<title>Nova Visuals</title>
+<link rel="stylesheet" href="m.css">
+</head>
+<body>
+<header><img src="img/icon.svg" alt=""><b>NOVA VISUALS</b><span id="who"></span></header>
+<main>
+  <!-- ГОЛОВНА -->
+  <section class="page active" id="p-home">
+    <div class="hero"><div><h1>Твій стиль. Твоя легенда.</h1><p>Nova Visuals для телефону</p></div></div>
+    <div class="play-box native-only"><button class="btn primary big" id="play">ГРАТИ</button><p class="muted" id="play-hint"></p></div>
+    <div class="vers">
+      <button class="ver active" data-v="1.18.2"><b>1.18.2</b><small>Fabric · доступна</small></button>
+      <button class="ver off" data-v="1.21.11" aria-disabled="true"><b>1.21.11</b><small>Fabric · скоро</small></button>
+    </div>
+    <div class="panel">
+      <h2>Як грати на телефоні</h2>
+      <p class="muted" style="margin-bottom:8px">Minecraft Java на Android запускає окремий лаунчер (PojavLauncher, Zalith Launcher або Fold Craft Launcher). Nova Visuals Mobile допомагає підготувати все:</p>
+      <ol class="steps">
+        <li>Встанови лаунчер для Java на телефон і створи профіль <b>Fabric 1.18.2</b>.</li>
+        <li>На вкладці «Моди» скачай потрібні моди (і Fabric API) та поклади файли в папку <b>mods</b> профілю.</li>
+        <li>Скачай мод Nova Visuals з GitHub Releases і теж поклади в <b>mods</b>.</li>
+        <li>На вкладці «Косметика» налаштуй образ і поклади файл <b>novavisuals.json</b> у папку <b>config</b>.</li>
+      </ol>
+      <div class="row" style="margin-top:12px">
+        <a class="btn primary" style="text-decoration:none;display:inline-flex;align-items:center" href="https://github.com/Bogdan5ik456/NovaVisuals/releases" target="_blank" rel="noopener">Мод Nova Visuals</a>
+        <button class="btn" id="dl-fabric">Fabric API</button>
+      </div>
+    </div>
+    <div class="panel web-only"><h2>Додати на головний екран</h2>
+      <p class="muted">У Chrome: меню ⋮ → «Встановити застосунок» (або «Додати на головний екран»). Тоді Nova Visuals відкриватиметься як звичайний застосунок.</p></div>
+  </section>
+
+  <!-- МОДИ -->
+  <section class="page" id="p-mods">
+    <h1>Бібліотека</h1>
+    <div class="seg"><button class="active" data-k="mods">Моди</button><button data-k="packs">Ресурс-паки</button></div>
+    <div class="row nowrap" style="margin-bottom:12px"><input type="search" id="q" placeholder="Пошук на Modrinth (1.18.2, Fabric)" autocomplete="off"><button class="btn primary sm" id="qgo">Знайти</button></div>
+    <p class="err" id="merr"></p>
+    <div class="panel" id="mlist"></div>
+    <div class="row"><button class="btn sm" id="mmore">Показати ще</button></div>
+  </section>
+
+  <!-- КОСМЕТИКА -->
+  <section class="page" id="p-cos">
+    <h1>Косметика</h1>
+    <div class="panel">
+      <div class="tog"><span><b>Косметика</b><br><small class="muted">Бачиш тільки ти</small></span><button class="sw" id="c-on"></button></div>
+      <h2 style="margin-top:12px">Крила</h2><div class="cards" id="c-wings"></div>
+      <h2>Капелюх</h2><div class="cards" id="c-hat"></div>
+      <h2>Зброя (сяйво в руці)</h2><div class="cards" id="c-wpn"></div>
+    </div>
+    <div class="panel">
+      <h2>Палітра ефектів</h2><div class="chips" id="c-pal"></div>
+      <label class="field"><span>Відтінок: червоний <b id="v-r"></b></span><input type="range" id="c-r" min="0" max="100"></label>
+      <label class="field"><span>Відтінок: зелений <b id="v-g"></b></span><input type="range" id="c-g" min="0" max="100"></label>
+      <label class="field"><span>Відтінок: синій <b id="v-b"></b></span><input type="range" id="c-b" min="0" max="100"></label>
+      <label class="field"><span>Розмір <b id="v-s"></b></span><input type="range" id="c-s" min="60" max="160"></label>
+      <div class="tog"><span>Свічення</span><button class="sw" id="c-glow"></button></div>
+      <div class="tog"><span>Помах крил</span><button class="sw" id="c-flap"></button></div>
+    </div>
+    <div class="panel"><h2>Анімації</h2><div id="c-anim"></div></div>
+    <div class="panel"><h2>Ефект вбивства</h2><div class="cards" id="c-kill"></div></div>
+    <div class="panel">
+      <h2>Додати свою косметику</h2>
+      <label class="field"><span>Назва</span><input type="text" id="n-name" maxlength="24"></label>
+      <div class="row nowrap"><label class="field grow"><span>Тип</span><select id="n-type"><option value="0">Крила</option><option value="1">Капелюх</option><option value="2">Зброя</option></select></label>
+      <label class="field grow"><span>Вигляд</span><select id="n-pal"></select></label></div>
+      <button class="btn primary" id="n-add">Додати</button>
+      <p class="muted" style="margin-top:8px;font-size:13px">PNG-модель додається на ПК (папка config/novavisuals/cosmetics). Тут нова косметика працює частинками.</p>
+      <div id="n-list"></div>
+    </div>
+    <div class="panel">
+      <h2>Файл налаштувань</h2>
+      <p class="muted" style="margin-bottom:10px">Збережи файл і поклади в папку <b>config</b> профілю гри. Щоб не втратити решту налаштувань мода, спершу імпортуй свій наявний novavisuals.json.</p>
+      <label class="field"><span>Імпортувати наявний novavisuals.json (необов'язково)</span><input type="file" id="c-import" accept=".json,application/json"></label>
+      <button class="btn primary" id="c-export">Завантажити novavisuals.json</button>
+      <p class="err" id="c-msg"></p>
+    </div>
+  </section>
+
+  <!-- ДРУЗІ -->
+  <section class="page" id="p-friends">
+    <h1>Друзі</h1>
+    <div class="panel" id="f-login">
+      <p class="muted" style="margin-bottom:10px">Увійди в акаунт Nova Visuals (той самий, що на сайті й у лаунчері).</p>
+      <div class="seg"><button class="active" data-m="login">Вхід</button><button data-m="register">Реєстрація</button></div>
+      <label class="field"><span>Нік (3-16: латиниця, цифри, _)</span><input type="text" id="f-name" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+      <label class="field"><span>Пароль (від 8 символів)</span><input type="password" id="f-pw" maxlength="100" autocomplete="current-password"></label>
+      <button class="btn primary" id="f-go">Увійти</button><p class="err" id="f-err"></p>
+    </div>
+    <div id="f-main" class="hidden">
+      <div class="panel">
+        <div class="row nowrap"><input type="text" id="f-add" maxlength="16" placeholder="Нік друга на сайті" autocapitalize="off" spellcheck="false"><button class="btn primary sm" id="f-addgo">Додати</button></div>
+        <p class="err" id="f-err2"></p>
+        <h2 id="f-inh" class="hidden">Запити до тебе</h2><div id="f-in"></div>
+        <h2>Список друзів</h2><div id="f-list"></div><p class="muted hidden" id="f-empty">Поки нікого. Додай друга за ніком.</p>
+        <h2 id="f-outh" class="hidden" style="margin-top:10px">Надіслані запити</h2><div id="f-out"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПРОФІЛЬ -->
+  <section class="page" id="p-profile">
+    <h1>Профіль</h1>
+    <div class="panel">
+      <div class="row nowrap" style="margin-bottom:12px"><img class="head" id="p-head" alt=""><div class="grow"><b id="p-nick-v">Гравець</b><br><small class="muted" id="p-acc"></small></div></div>
+      <label class="field"><span>Нік у грі</span><input type="text" id="p-nick" maxlength="16" autocapitalize="off" spellcheck="false"></label>
+      <button class="btn sm" id="p-save">Зберегти</button>
+    </div>
+    <div class="panel">
+      <h2>Сайт Nova Visuals</h2>
+      <label class="field"><span>Адреса сайту (для друзів)</span><input type="text" id="p-site" placeholder="https://..." autocapitalize="off" spellcheck="false"></label>
+      <div class="row"><button class="btn sm" id="p-sitesave">Зберегти</button><button class="btn sm" id="p-logout">Вийти з акаунта</button></div>
+      <p class="err" id="p-err"></p>
+    </div>
+    <div class="panel native-only">
+      <h2>Гра на телефоні</h2>
+      <label class="field"><span>Папка гри (там живуть mods і config)</span><input type="text" id="p-dir" spellcheck="false" autocapitalize="off"></label>
+      <label class="field"><span>Яку програму запускати кнопкою «Грати»</span>
+        <select id="p-app"><option value="auto">Авто (знайти встановлену)</option><option value="pojav">PojavLauncher</option><option value="zalith">Zalith Launcher</option><option value="fcl">Fold Craft Launcher</option></select></label>
+      <div class="row"><button class="btn sm" id="p-dirsave">Зберегти</button><button class="btn sm" id="p-files">Доступ до файлів</button></div>
+      <p class="muted" id="p-state" style="margin-top:8px;font-size:13px"></p>
+      <p class="muted" style="font-size:13px">У PojavLauncher/Zalith/FCL створи профіль Fabric 1.18.2 і в його налаштуваннях вкажи цю папку як «Game directory».</p>
+    </div>
+    <div class="panel"><p class="muted">Nova Visuals Mobile 1.4.0 · дані зберігаються на цьому пристрої.</p><button class="btn sm" id="p-reset" style="margin-top:10px">Скинути все</button></div>
+  </section>
+</main>
+<div id="toast"></div>
+<nav>
+  <button class="active" data-p="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Головна</button>
+  <button data-p="mods"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 12l9-5M12 12L3 7M12 12v10"/></svg>Моди</button>
+  <button data-p="cos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.4 5.6L20 9.3l-4.2 4 1.1 5.7L12 16l-4.9 3 1.1-5.7L4 9.3l5.6-.7z"/></svg>Косметика</button>
+  <button data-p="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3.2-6 6.5-6s6 2 6.5 6"/><path d="M16 5a3.5 3.5 0 010 7M18 14c2 .6 3.3 2.6 3.5 6"/></svg>Друзі</button>
+  <button data-p="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.5 4-7 8-7s7.400 2.500 8 7"/></svg>Профіль</button>
+</nav>
+<script src="m.js"></script>
+</body>
+</html>
