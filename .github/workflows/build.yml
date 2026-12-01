@@ -21,8 +21,18 @@ jobs:
         with:
           gradle-version: 7.4.2
       - name: Build Nova Visuals mod (Fabric 1.18.2)
+        id: gradle
         working-directory: fabric
-        run: gradle build --no-daemon
+        run: |
+          set -o pipefail
+          gradle build --no-daemon 2>&1 | tee ../gradle-build.log
+      - name: Помилки збірки (видно у Summary)
+        if: failure()
+        run: |
+          echo "## Помилки збірки (fabric)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          grep -n -B1 -A3 -E "error:|What went wrong|FAILED" gradle-build.log | head -80 >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
       - name: Collect jar
         run: |
           mkdir mod-dist
@@ -45,8 +55,18 @@ jobs:
         with:
           gradle-version: 9.2.1
       - name: Build Nova Visuals mod (Fabric 1.21.11)
+        id: gradle
         working-directory: fabric-1.21.11
-        run: gradle build --no-daemon
+        run: |
+          set -o pipefail
+          gradle build --no-daemon 2>&1 | tee ../gradle-build.log
+      - name: Помилки збірки (видно у Summary)
+        if: failure()
+        run: |
+          echo "## Помилки збірки (fabric-1.21.11)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          grep -n -B1 -A3 -E "error:|What went wrong|FAILED" gradle-build.log | head -80 >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
       - name: Collect jar
         run: |
           mkdir mod-dist-121

@@ -3,10 +3,7 @@ name: Phone app (GitHub Pages)
 # Публікує мобільний застосунок Nova Visuals (папка server/public/m) на https://<користувач>.github.io/<репозиторій>/
 # Один раз увімкни: Settings → Pages → Build and deployment → Source: GitHub Actions.
 on:
-  push:
-    branches: [main]
-    paths: ['server/public/m/**', '.github/workflows/pages.yml']
-  workflow_dispatch:
+  workflow_dispatch:   # лише вручну: Actions → Phone app (GitHub Pages) → Run workflow, коли Pages уже ввімкнено
 
 permissions:
   contents: read

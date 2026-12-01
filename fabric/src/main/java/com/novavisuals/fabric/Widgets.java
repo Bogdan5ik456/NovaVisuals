@@ -93,7 +93,9 @@ public final class Widgets {
         combo++;
         comboTick = (int) (lastHitTick & 0x7fffffff);
         Vec3 eye = mc.player.getEyePosition(1f);
-        reach = Math.sqrt(le.getBoundingBox().distanceToSqr(eye));
+        net.minecraft.world.phys.AABB bb = le.getBoundingBox();   // найближча до очей точка хитбокса
+        double cx = Math.max(bb.minX, Math.min(eye.x, bb.maxX)), cy = Math.max(bb.minY, Math.min(eye.y, bb.maxY)), cz = Math.max(bb.minZ, Math.min(eye.z, bb.maxZ));
+        reach = Math.sqrt((cx - eye.x) * (cx - eye.x) + (cy - eye.y) * (cy - eye.y) + (cz - eye.z) * (cz - eye.z));
     }
 
     /** Щотіку: скидає комбо, коли тебе вдарили або 3 с без ударів. */
